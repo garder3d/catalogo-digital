@@ -426,7 +426,7 @@ const SECCIONES = {
     { id:'digivice-clicker', nombre:'Digivice Clicker', tipo:'kit', nPant:18, claves:'clicker digivice digimon llavero pantallas sprites',
       desc:'Llavero clicker de Digivice: la pantalla redonda es la tecla. Elige el sprite de Digimon.', descargas:[['Cults3D','https://cults3d.com/es/modelo-3d/juegos/llavero-digivice-fidget-clicker-digimon'],['Patreon','https://www.patreon.com/cw/Garder3D']],
       tinteDe:'#ff8040', bases:[ {modelo:'digivice-base', nombre:'Naranja', color:'#ff8040'}, {modelo:'digivice-base', nombre:'Azul', tinte:'#2f6fe0'}, {modelo:'digivice-base', nombre:'Rosa', tinte:'#ff7eb6'}, {modelo:'digivice-base', nombre:'Verde', tinte:'#3dbe4a'}, {modelo:'digivice-base', nombre:'Celeste', tinte:'#6ccff6'}, {modelo:'digivice-base', nombre:'Blanco', tinte:'#f2f2f2'}, {modelo:'digivice-base', nombre:'Morado', tinte:'#8e5bd9'} ], grupos:['digi'] },
-    { id:'cartucho-nfc', nombre:'Cartucho NFC', tipo:'kit', nPant:76, datos:'cartuchos-datos.js', etiquetaB:'Cartucho', etiquetaP:'Pegatinas', claves:'llavero cartucho nfc game boy color advance gbc gba nds ds 3ds pokemon pegatina',
+    { id:'cartucho-nfc', nombre:'Cartucho NFC', oculto:true, tipo:'kit', nPant:76, datos:'cartuchos-datos.js', etiquetaB:'Cartucho', etiquetaP:'Pegatinas', claves:'llavero cartucho nfc game boy color advance gbc gba nds ds 3ds pokemon pegatina',
       desc:'Llavero con forma de cartucho y un chip NFC grabable dentro. Elige la consola y la pegatina: en algunos juegos el cartucho cambia de color, como los originales.',
       bases:[ {modelo:'nfc-gbc', nombre:'Game Boy Color'}, {modelo:'nfc-gba', nombre:'Game Boy Advance'}, {modelo:'nfc-nds', nombre:'Nintendo DS'} ],
       grupos:['gbc-poke','gbc-otros','gba-poke','gba-otros','nds-poke','nds-otros'] },
@@ -437,6 +437,8 @@ const SECCIONES = {
   'resina':  { titulo:'Resina',  tag:'Resina',  logo:'logo_teckel', halo:'#e4ebcf', vacio:'💧', fotos:'fotos-resina.js',  items: window.TIENDA.resina },
   'crochet': { titulo:'Crochet', tag:'Crochet', logo:'logo_teckel', halo:'#f6e3e8', vacio:'🧶', fotos:'fotos-crochet.js', items: window.TIENDA.crochet },
 };
+// Productos con oculto:true no se muestran (se conservan para reactivarlos quitando esa marca)
+for (const k in SECCIONES) SECCIONES[k].items = SECCIONES[k].items.filter(it => !it.oculto);
 /* ================================================================ */
 
 
