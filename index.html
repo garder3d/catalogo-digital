@@ -151,6 +151,30 @@
   .descargas{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
   .descargas a{padding:8px 12px;border-radius:12px;background:var(--bg);border:2px solid var(--line);color:var(--ink);text-decoration:none;font-size:.9rem;font-weight:500}
   .credit{font-size:.8rem;color:var(--soft);margin-top:14px}
+  /* versión tablet (APK, sin internet): sin compartir ni enlaces externos */
+  html.app #vShare, html.app #vShop, html.app #vDesc2, html.app #fsBtn{display:none!important}
+  /* panel secreto (solo tablet) */
+  .panel{position:fixed;inset:0;z-index:90;background:rgba(43,36,51,.55);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+  .panel[hidden]{display:none}
+  .panel .caja{background:#fffaf3;border-radius:24px;padding:26px 26px 20px;width:min(340px,88vw);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.25);font-family:Fredoka,system-ui,sans-serif}
+  .panel h3{margin:0 0 4px;font-size:1.25rem;color:#2b2433}
+  .panel .sub{margin:0 0 14px;color:#7a6f80;font-size:.92rem;min-height:1.2em}
+  .panel .sub.mal{color:#d2463c}
+  .panel .puntos{display:flex;gap:12px;justify-content:center;margin:0 0 16px}
+  .panel .puntos i{width:14px;height:14px;border-radius:50%;border:2px solid #2b2433;display:block}
+  .panel .puntos i.on{background:#2b2433}
+  .panel .tec{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .panel .tec button,.panel .menu button{font:600 1.3rem Fredoka,system-ui,sans-serif;border:0;border-radius:16px;background:#f1e9df;color:#2b2433;padding:14px 0;cursor:pointer}
+  .panel .tec button:active,.panel .menu button:active{transform:scale(.96)}
+  .panel .menu{display:grid;gap:10px}
+  .panel .menu button{font-size:1.05rem;padding:15px}
+  .panel .menu .rojo{background:#d2463c;color:#fff}
+  .panel .menu .suave{background:transparent;color:#7a6f80;font-size:.95rem;padding:8px}
+  .velo{position:fixed;inset:0;z-index:59;background:var(--bg);opacity:0;pointer-events:none;transition:opacity .25s ease}
+  .velo.on{opacity:1}
+  .escaparate{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;background:rgba(43,36,51,.82);color:#fff;
+    padding:12px 22px;border-radius:999px;font:600 1rem Fredoka,system-ui,sans-serif;pointer-events:none;animation:latido 2.4s ease-in-out infinite}
+  @keyframes latido{0%,100%{opacity:.75}50%{opacity:1}}
 </style>
 <script src="assets.js"></script>
 <script src="catalogo-tienda.js"></script>
@@ -162,6 +186,7 @@
 </script>
 </head>
 <body>
+<script>if (window.MODO_APP) document.documentElement.classList.add('app');</script>
 
 <!-- ============ MENÚ INICIAL ============ -->
 <section class="view" id="home">
@@ -199,6 +224,17 @@
 <!-- ============ LISTADOS ============ -->
 <div class="aviso3d" id="aviso3d" role="status" hidden><span class="ic">✨</span><p><b>Vista previa simplificada</b>Los modelos 3D de la web tienen menos detalle para que carguen rápido en cualquier móvil. Las piezas impresas se ven mucho mejor en persona.</p><button id="aviso3dX" aria-label="Cerrar aviso">×</button></div>
 <div class="toast" id="toast" hidden></div>
+<div class="panel" id="panel" hidden><div class="caja">
+  <div id="pPin"><h3 id="pTit">Introduce el PIN</h3><p class="sub" id="pSub"></p><div class="puntos" id="pPuntos"><i></i><i></i><i></i><i></i></div>
+    <div class="tec" id="pTec"></div></div>
+  <div id="pMenu" hidden><h3>Panel de la tablet</h3><p class="sub" id="pEstado"></p><div class="menu">
+    <button id="pFijar">📌 Fijar la app en pantalla</button>
+    <button class="rojo" id="pSalir">🚪 Salir de la app</button>
+    <button id="pCambiar">🔑 Cambiar PIN</button>
+    <button class="suave" id="pCerrar">Volver al catálogo</button></div></div>
+</div></div>
+<div class="velo" id="velo"></div>
+<div class="escaparate" id="escaparate" hidden>👆 Toca la pantalla para explorar</div>
 <div class="ruleta" id="ruleta" hidden><div class="rcard"><canvas id="rCanvas"></canvas><b id="rNombre"></b><small id="rSec"></small></div></div>
 <section class="view" id="lista">
   <div class="bar"><button class="back" data-go="">‹</button><h2 id="listaTitulo"></h2><canvas id="listaLogo"></canvas></div>
@@ -704,7 +740,7 @@ function animaTeclas(){
 function init3D(){
   if (renderer) return;
   renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setPixelRatio(window.MODO_APP ? 1 : Math.min(devicePixelRatio, 2));   // en la tablet, resolución 1:1 para que vaya fluido
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   $('stage').prepend(renderer.domElement);
@@ -997,8 +1033,72 @@ function huevoPascua(canvasId, url){   // 5 toques seguidos en un logo abren un 
   c.addEventListener('click', () => {
     const now = Date.now(); n = now - t0 < 900 ? n + 1 : 1; t0 = now;
     c.classList.remove('boing'); void c.offsetWidth; c.classList.add('boing');
-    if (n >= 5) { n = 0; window.open(url, '_blank', 'noopener'); }
+    if (n >= 5) { n = 0; if (!window.MODO_APP) window.open(url, '_blank', 'noopener'); }
   });
+}
+/* ---------- panel secreto (solo tablet): 5 toques en el título de la portada -> PIN -> fijar / salir / cambiar PIN ---------- */
+if (window.MODO_APP) {
+  const lee = () => { try { return localStorage.getItem('pinTablet') || '1234'; } catch(e) { return '1234'; } };
+  const guarda = v => { try { localStorage.setItem('pinTablet', v); } catch(e) {} };
+  const T = window.Tablet || {};
+  let modo = 'entrar', tecleado = '', nuevo = '';
+  const pinta = () => $('pPuntos').querySelectorAll('i').forEach((i, n) => i.classList.toggle('on', n < tecleado.length));
+  const pide = (m, tit, sub, mal) => { modo = m; tecleado = ''; $('pTit').textContent = tit; $('pSub').textContent = sub || ''; $('pSub').classList.toggle('mal', !!mal);
+    $('pPin').hidden = false; $('pMenu').hidden = true; pinta(); };
+  const menu = () => { $('pPin').hidden = true; $('pMenu').hidden = false;
+    const fij = T.fijada && T.fijada(); $('pEstado').textContent = fij ? 'La app está fijada' : 'La app no está fijada'; $('pFijar').hidden = !!fij; };
+  const abre = () => { $('panel').hidden = false; pide('entrar', 'Introduce el PIN'); };
+  const cierra = () => { $('panel').hidden = true; tecleado = ''; };
+  window.panelAbierto = () => !$('panel').hidden;
+  const completo = () => {
+    if (modo === 'entrar') {
+      if (tecleado !== lee()) return pide('entrar', 'Introduce el PIN', 'PIN incorrecto', true);
+      if (lee() === '1234') return pide('nuevo', 'Elige un PIN nuevo', 'El PIN 1234 es el de fábrica: cámbialo por uno tuyo');
+      return menu();
+    }
+    if (modo === 'nuevo') { if (tecleado === '1234') return pide('nuevo', 'Elige un PIN nuevo', 'Ese no: elige otro distinto de 1234', true);
+      nuevo = tecleado; return pide('repite', 'Repite el PIN nuevo'); }
+    if (modo === 'repite') { if (tecleado !== nuevo) return pide('nuevo', 'Elige un PIN nuevo', 'No coinciden, prueba otra vez', true);
+      guarda(nuevo); toast('PIN guardado'); return menu(); }
+  };
+  const tec = $('pTec');
+  ['1','2','3','4','5','6','7','8','9','✕','0','⌫'].forEach(k => { const b = document.createElement('button'); b.textContent = k; tec.appendChild(b);
+    b.onclick = () => {
+      if (k === '✕') return cierra();
+      if (k === '⌫') { tecleado = tecleado.slice(0, -1); return pinta(); }
+      if (tecleado.length >= 4) return; tecleado += k; pinta();
+      if (tecleado.length === 4) setTimeout(completo, 150);
+    }; });
+  $('pFijar').onclick = () => { cierra(); T.fijar && T.fijar(); };
+  $('pSalir').onclick = () => { cierra(); T.salir && T.salir(); };
+  $('pCambiar').onclick = () => pide('nuevo', 'Elige un PIN nuevo');
+  $('pCerrar').onclick = cierra;
+  let toques = 0, tToq = null;
+  document.querySelector('#home h1').addEventListener('click', () => { toques++; clearTimeout(tToq); tToq = setTimeout(() => toques = 0, 900); if (toques >= 5) { toques = 0; abre(); } });
+}
+/* ---------- modo escaparate (solo tablet): tras 30 s sin tocar, va pasando productos al azar ---------- */
+if (window.MODO_APP) {
+  const ESPERA = 30000, CADA = 8000; let tIdle = null, tPaso = null, tFundido = null, activo = false;
+  const siguiente = () => {
+    const keys = Object.keys(SECCIONES).filter(k => SECCIONES[k].items.length);
+    const k = keys[Math.floor(Math.random() * keys.length)], its = SECCIONES[k].items;   // sección al azar (igual de probables) y luego producto
+    let it = its[Math.floor(Math.random() * its.length)];
+    if (its.length > 1 && location.hash === '#' + k + '--' + it.id) it = its[(its.indexOf(it) + 1) % its.length];
+    // fundido suave: se tapa con el color de fondo, cambia de producto y vuelve a aparecer
+    const velo = $('velo'); velo.classList.add('on');
+    tFundido = setTimeout(() => {
+      location.replace('#' + k + '--' + it.id);
+      tFundido = setTimeout(() => velo.classList.remove('on'), 60);   // en total, medio segundo de transición
+    }, 250);
+    tPaso = setTimeout(siguiente, CADA);
+  };
+  const empieza = () => { if (window.panelAbierto && panelAbierto()) { tIdle = setTimeout(empieza, ESPERA); return; } activo = true; $('escaparate').hidden = false; siguiente(); };
+  const para = () => {
+    if (activo) { activo = false; clearTimeout(tPaso); clearTimeout(tFundido); $('velo').classList.remove('on'); $('escaparate').hidden = true; }
+    clearTimeout(tIdle); tIdle = setTimeout(empieza, ESPERA);
+  };
+  ['pointerdown', 'keydown', 'wheel'].forEach(ev => addEventListener(ev, para, { capture: true, passive: true }));
+  para();
 }
 huevoPascua('logoG3', 'https://gusapila-garder3d.netlify.app/');
 huevoPascua('logoTk', 'https://cepilla-a-milo.netlify.app/');
